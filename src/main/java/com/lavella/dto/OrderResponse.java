@@ -34,8 +34,23 @@ public class OrderResponse {
 
         public OrderItemResponse() {
         }
+
+        public OrderItemResponse(String dishName, Integer quantity, BigDecimal priceAtOrder) {
+            this.dishName = dishName;
+            this.quantity = quantity;
+            this.priceAtOrder = priceAtOrder;
+        }
     }
 
     public OrderResponse() {
+    }
+
+    public OrderResponse(Long id, OrderStatus orderStatus, BigDecimal totalPrice, LocalDateTime createdAt,
+            List<OrderItemResponse> orderItems) {
+        this.id = id;
+        this.orderStatus = orderStatus;
+        this.totalPrice = totalPrice;
+        this.createdAt = createdAt;
+        this.orderItems = orderItems;
     }
 }

@@ -33,4 +33,11 @@ public class OrderItem {
 
     public OrderItem() {
     }
+
+    public OrderItem(Dish dish, Integer quantity, BigDecimal priceAtOrder, Order order) {
+        this.dish = dish;
+        this.quantity = quantity;
+        this.priceAtOrder = priceAtOrder;
+        this.order = order;
+    }
 }

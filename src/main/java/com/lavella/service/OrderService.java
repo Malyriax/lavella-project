@@ -45,37 +45,31 @@ public class OrderService {
                 throw new ResourceConflictException("Dish with id:" + id + " is not available");
             }
             Integer quantity = item.getQuantity();
-            OrderItem orderItem = new OrderItem();
             BigDecimal priceAtOrder = dish.getPrice();
-            orderItem.setDish(dish);
-            orderItem.setQuantity(quantity);
-            orderItem.setPriceAtOrder(priceAtOrder);
-            orderItem.setOrder(order);
+            OrderItem orderItem = new OrderItem(dish, quantity, priceAtOrder, order);
             order.getItems().add(orderItem);
             total = total.add(priceAtOrder.multiply(BigDecimal.valueOf(quantity)));
         }
         order.setTotalPrice(total);
         Order finishedOrder = orderRepository.save(order);
+        return mapToResponse(finishedOrder);
+    }
 
-        OrderResponse orderResponse = new OrderResponse();
-
+    private OrderResponse mapToResponse(Order order) {
         List<OrderResponse.OrderItemResponse> responseItems = new ArrayList<>();
 
-        for (OrderItem orderItem : finishedOrder.getItems()) {
-            OrderResponse.OrderItemResponse orderItemResponse = new OrderResponse.OrderItemResponse();
-
-            orderItemResponse.setDishName(orderItem.getDish().getName());
-            orderItemResponse.setPriceAtOrder(orderItem.getPriceAtOrder());
-            orderItemResponse.setQuantity(orderItem.getQuantity());
-
-            responseItems.add(orderItemResponse);
+        for (OrderItem orderItem : order.getItems()) {
+            responseItems.add(new OrderResponse.OrderItemResponse(
+                    orderItem.getDish().getName(),
+                    orderItem.getQuantity(),
+                    orderItem.getPriceAtOrder()));
         }
-        orderResponse.setOrderItems(responseItems);
-        orderResponse.setTotalPrice(finishedOrder.getTotalPrice());
-        orderResponse.setId(finishedOrder.getId());
-        orderResponse.setOrderStatus(finishedOrder.getOrderStatus());
-        orderResponse.setCreatedAt(finishedOrder.getCreatedAt());
 
-        return orderResponse;
+        return new OrderResponse(
+                order.getId(),
+                order.getOrderStatus(),
+                order.getTotalPrice(),
+                order.getCreatedAt(),
+                responseItems);
     }
 }
