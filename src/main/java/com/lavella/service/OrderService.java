@@ -13,6 +13,7 @@ import com.lavella.entity.Order;
 import com.lavella.entity.OrderItem;
 import com.lavella.entity.OrderStatus;
 import com.lavella.exception.ResourceConflictException;
+import com.lavella.exception.ResourceNotFoundException;
 import com.lavella.repository.OrderRepository;
 
 import jakarta.transaction.Transactional;
@@ -72,4 +73,39 @@ public class OrderService {
                 order.getCreatedAt(),
                 responseItems);
     }
+
+    public OrderResponse getOrderById(Long id) {
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order", id));
+        return mapToResponse(order);
+    }
+
+    public void deleteOrderById(Long id) {
+        orderRepository.deleteById(id);
+    }
+
+    public List<OrderResponse> getOrdersByStatus(OrderStatus status) {
+        return mapToResponseList(orderRepository.findByOrderStatusOrderByCreatedAtAsc(status));
+    }
+
+    public List<OrderResponse> getActiveOrders() {
+        List<OrderStatus> activeStatuses = new ArrayList<>();
+        activeStatuses.add(OrderStatus.PENDING);
+        activeStatuses.add(OrderStatus.IN_PROGRESS);
+        activeStatuses.add(OrderStatus.READY);
+        return mapToResponseList(orderRepository.findByOrderStatusInOrderByCreatedAtAsc(activeStatuses));
+    }
+
+    private List<OrderResponse> mapToResponseList(List<Order> orders) {
+        List<OrderResponse> responses = new ArrayList<>();
+        for (Order order : orders) {
+            responses.add(mapToResponse(order));
+        }
+        return responses;
+    }
+    public void updateOrderStatus(Long id, OrderStatus status){
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order", id));
+        // to be completed
+
+    }
+
 }
