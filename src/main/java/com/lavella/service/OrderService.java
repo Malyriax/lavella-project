@@ -56,6 +56,45 @@ public class OrderService {
         return mapToResponse(finishedOrder);
     }
 
+
+    public OrderResponse getOrderById(Long id) {
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order", id));
+        return mapToResponse(order);
+    }
+
+    public void deleteOrderById(Long id) {
+        if(!orderRepository.existsById(id)){
+            throw new ResourceNotFoundException("Order", id);
+        }else
+        orderRepository.deleteById(id);
+    }
+
+    public List<OrderResponse> getOrdersByStatus(OrderStatus status) {
+        return mapToResponseList(orderRepository.findByOrderStatusOrderByCreatedAtAsc(status));
+    }
+
+    public List<OrderResponse> getActiveOrders() {
+        List<OrderStatus> activeStatuses = new ArrayList<>();
+        activeStatuses.add(OrderStatus.PENDING);
+        activeStatuses.add(OrderStatus.IN_PROGRESS);
+        activeStatuses.add(OrderStatus.READY);
+        return mapToResponseList(orderRepository.findByOrderStatusInOrderByCreatedAtAsc(activeStatuses));
+    }
+
+    
+    public void updateOrderStatus(Long id, OrderStatus status){
+        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order", id));
+        OrderStatus currentStatus = order.getOrderStatus();
+        if(!currentStatus.canTransitionTo(status)){
+           throw new ResourceConflictException("Forbidden status change: FROM: " + currentStatus + " TO: " + status);
+        }else{ 
+            order.setOrderStatus(status); 
+            orderRepository.save(order);
+        }
+    }
+    public List<OrderResponse> getAllOrders(){
+        return mapToResponseList(orderRepository.findAllByOrderByCreatedAtDesc());
+    }
     private OrderResponse mapToResponse(Order order) {
         List<OrderResponse.OrderItemResponse> responseItems = new ArrayList<>();
 
@@ -73,28 +112,6 @@ public class OrderService {
                 order.getCreatedAt(),
                 responseItems);
     }
-
-    public OrderResponse getOrderById(Long id) {
-        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order", id));
-        return mapToResponse(order);
-    }
-
-    public void deleteOrderById(Long id) {
-        orderRepository.deleteById(id);
-    }
-
-    public List<OrderResponse> getOrdersByStatus(OrderStatus status) {
-        return mapToResponseList(orderRepository.findByOrderStatusOrderByCreatedAtAsc(status));
-    }
-
-    public List<OrderResponse> getActiveOrders() {
-        List<OrderStatus> activeStatuses = new ArrayList<>();
-        activeStatuses.add(OrderStatus.PENDING);
-        activeStatuses.add(OrderStatus.IN_PROGRESS);
-        activeStatuses.add(OrderStatus.READY);
-        return mapToResponseList(orderRepository.findByOrderStatusInOrderByCreatedAtAsc(activeStatuses));
-    }
-
     private List<OrderResponse> mapToResponseList(List<Order> orders) {
         List<OrderResponse> responses = new ArrayList<>();
         for (Order order : orders) {
@@ -102,10 +119,4 @@ public class OrderService {
         }
         return responses;
     }
-    public void updateOrderStatus(Long id, OrderStatus status){
-        Order order = orderRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Order", id));
-        // to be completed
-
-    }
-
 }
