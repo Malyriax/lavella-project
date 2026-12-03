@@ -3,6 +3,8 @@ package com.lavella.service;
 import com.lavella.repository.DishRepository;
 import com.lavella.entity.Dish;
 import com.lavella.entity.DishType;
+import com.lavella.exception.BadRequestException;
+import com.lavella.exception.ResourceConflictException;
 import com.lavella.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
@@ -24,12 +26,16 @@ public class DishService {
 
     public void addNewDish(Dish dish) {
         // validation
-        if (dish.getName() == null || dishRepository.existsByNameIgnoreCase(dish.getName())){ // It is prohibited to create dishes with same names
-            throw new IllegalArgumentException("Dish with this name already exists");
+        if (dish.getName() == null || dish.getName().isBlank()) {
+            throw new BadRequestException("Dish name cannot be null or blank");
+        }
+
+        if (dishRepository.existsByNameIgnoreCase(dish.getName())) { // It is prohibited to create dishes with same names
+            throw new ResourceConflictException("Dish with this name already exists");
         }
 
         if (dish.getPrice() == null || dish.getPrice().compareTo(BigDecimal.ZERO) < 0) { // It is prohibited to put negative prices
-            throw new IllegalArgumentException("Price cannot be negative or null");
+            throw new BadRequestException("Price cannot be negative or null");
         }
         dishRepository.save(dish);
     }
@@ -39,6 +45,9 @@ public class DishService {
     }
 
     public void deleteDishById(Long id) {
+        if (!dishRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Dish", id);
+        }
         dishRepository.deleteById(id);
     }
 
@@ -77,7 +86,7 @@ public class DishService {
     public void updateDishPrice(Long id, BigDecimal price) {
         // validation
         if (price == null || price.compareTo(BigDecimal.ZERO) < 0) { // It is prohibited to put negative prices
-            throw new IllegalArgumentException("Price cannot be negative or null");
+            throw new BadRequestException("Price cannot be negative or null");
         }
         Dish dish = getDishById(id);
         dish.setPrice(price);
@@ -90,6 +99,6 @@ public class DishService {
 
     public Dish findDishByName(String name) {
         return dishRepository.findByNameIgnoreCase(name)
-                .orElseThrow(() -> new RuntimeException("Dish not found: " + name));
+                .orElseThrow(() -> new ResourceNotFoundException("Dish not found: " + name));
     }
 }
