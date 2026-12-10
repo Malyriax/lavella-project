@@ -66,8 +66,10 @@ The application starts on `http://localhost:8080`. The H2 console is available a
 - [x] `Order` repository, service and REST controller
 - [x] Custom exceptions and global error handling
 - [ ] Menu system for buffet and daily lunch
+- [ ] Unit and integration tests
 - [ ] Real-time order updates for the kitchen
 - [ ] Migration to PostgreSQL
+- [ ] Docker setup (`Dockerfile` and `docker-compose`)
 - [ ] Cashier screen
 - [ ] Kitchen screen
 - [ ] Admin panel
